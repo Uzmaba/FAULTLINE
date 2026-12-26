@@ -1,0 +1,11 @@
+```gitignore
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+!.env.example
+.DS_Store
+FAULTLINE-phase*-update.zip
+*-backup.py

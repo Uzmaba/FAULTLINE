@@ -1,0 +1,3 @@
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+MAX_LINES = 100_000
+LOG_EXTENSIONS = (".log", ".txt", ".csv")

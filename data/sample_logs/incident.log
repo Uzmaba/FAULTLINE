@@ -1,0 +1,14 @@
+2026-12-20T10:00:02Z INFO [frontend] host=web-01 trace_id=a100 Checkout page served
+2026-12-20T10:00:09Z INFO [payment-api] host=api-01 trace_id=a100 Payment accepted
+2026-12-20T10:01:15Z WARN [database] host=db-01 Connection pool usage at 92 percent
+2026-12-20T10:02:03Z ERROR [database] host=db-01 trace_id=b201 Connection timeout after 5000 ms
+2026-12-20T10:02:11Z ERROR [database] host=db-01 trace_id=b202 Connection timeout after 5000 ms
+2026-12-20T15:32:14+05:30 ERROR [payment-api] host=api-01 trace_id=b201 Payment request failed: database timeout
+2026-12-20T10:02:19Z ERROR [frontend] host=web-01 trace_id=b201 Upstream payment-api returned 503
+{"timestamp":"2026-12-20T10:02:30Z","level":"error","service":"payment-api","host":"api-01","trace_id":"b202","message":"Payment request failed: database timeout"}
+2026-12-20T10:02:33Z ERROR [frontend] host=web-01 trace_id=b202 Upstream payment-api returned 503
+2026-12-20T10:02:33Z ERROR [frontend] host=web-01 trace_id=b202 Upstream payment-api returned 503
+ERROR [payment-api] Retry limit reached
+### log shipper restarted ###
+2026-12-20T10:03:40Z CRITICAL [database] host=db-01 Connection pool exhausted
+2026-12-20T10:05:02Z INFO [database] host=db-01 Connections recovering
