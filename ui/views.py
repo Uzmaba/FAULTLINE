@@ -7,7 +7,7 @@ from ui.components import empty_state, metric_row
 from ui.theme import COLORS
 
 LATER = {
-         "AI investigator": 4, "Reports": 5}
+         "AI investigator": 5, "Reports": 5}
 
 
 def frame(events):

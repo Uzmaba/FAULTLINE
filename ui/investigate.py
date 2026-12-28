@@ -6,6 +6,7 @@ from faultline.anomaly import detect
 from faultline.code_index import CodeIndex, read_zip
 from faultline.correlation import correlate
 from faultline.graph_analysis import service_graph
+from faultline.investigation import investigate
 from ui.components import empty_state
 from ui.theme import COLORS
 from ui.views import frame
@@ -26,10 +27,10 @@ def incident(events):
     if first:
         st.info(f"First observed unusual event: {first.event_id} at {first.timestamp:%H:%M:%S} UTC, "
                 f"{first.service}: {first.message}")
+    hypotheses(events)
     df = frame(events)
     df = df[df.timestamp.notna()].copy()
-    st.caption(f"{len(events) - len(df)} event(s) without a timestamp are left off the timeline. "
-               "Ranked hypotheses arrive in Phase 4.")
+    st.caption(f"{len(events) - len(df)} event(s) without a timestamp are left off the timeline.")
     if df.empty:
         return
     left, right = st.columns(2)
@@ -92,22 +93,50 @@ def service_map(events):
         st.text(f"{a} -> {b}: {data['kind']} ({', '.join(data['events'][:5])})")
 
 
+def hypotheses(events):
+    st.subheader("Root-cause hypotheses")
+    st.caption("Possible explanations from log rules, not confirmed causes. Confidence stops at Medium "
+               "because logs alone cannot confirm a cause.")
+    results = investigate(events, st.session_state.get("code_index"))
+    if not results:
+        st.warning("More evidence is required: no timestamped errors from a named service.")
+    for rank, r in enumerate(results, 1):
+        with st.expander(f"{rank}. {r['title']} (confidence: {r['confidence']})", expanded=rank == 1):
+            for heading, items in (("Supporting evidence", r["support"]), ("Counter-evidence", r["against"])):
+                if items:
+                    st.markdown(f"**{heading}**")
+                    for text, ids in items:
+                        st.text(f"- {text}: {', '.join(ids)}")
+            st.markdown("**Verify next**")
+            for check in r["checks"]:
+                st.text(f"- {check}")
+            for c in r["code"]:
+                st.text(f"Related text match: {c['path']} lines {c['start']}-{c['end']} (score {c['score']:.2f})")
+                st.code(c["text"], language=None)
+
+
 def source_search(events):
     st.title("Source code search")
     file = st.file_uploader("Upload a source ZIP", type=["zip"])
     if file:
         try:
-            index = CodeIndex(read_zip(file.getvalue()))
+            st.session_state.code_index = CodeIndex(read_zip(file.getvalue()))
         except ValueError as error:
+            st.session_state.pop("code_index", None)
             st.error(str(error))
             return
-        query = st.text_input("Search the code", "database connection timeout")
-        results = index.search(query)
-        if query and not results:
-            st.warning("No matching snippet. Try words that appear in the code.")
-        for r in results:
-            st.markdown(f"**Score {r['score']:.2f}**, matched: {', '.join(r['terms'])}")
-            st.text(f"{r['path']} lines {r['start']}-{r['end']}")
-            st.code(r["text"], language=None)
-    else:
+    index = st.session_state.get("code_index")
+    if not index:
         empty_state("No source loaded", "Upload a ZIP. Try data/sample_source.zip.")
+        return
+    if st.button("Remove loaded source", on_click=lambda: st.session_state.pop("code_index", None),
+                 disabled=bool(file), help="To replace an upload, clear it in the uploader first."):
+        return
+    query = st.text_input("Search the code", "database connection timeout")
+    results = index.search(query)
+    if query and not results:
+        st.warning("No matching snippet. Try words that appear in the code.")
+    for r in results:
+        st.markdown(f"**Score {r['score']:.2f}**, matched: {', '.join(r['terms'])}")
+        st.text(f"{r['path']} lines {r['start']}-{r['end']}")
+        st.code(r["text"], language=None)
