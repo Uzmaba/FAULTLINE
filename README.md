@@ -2,28 +2,39 @@
 
 **AI-Assisted Software Incident Investigator**
 
-FAULTLINE is a software incident investigation tool designed to help developers analyze application logs, detect unusual events, correlate related errors, and investigate incidents through timelines and service dependency maps.
+FAULTLINE is an AI-assisted software incident investigation tool that helps developers analyze application logs, detect unusual events, correlate related errors, and investigate incidents through timelines, source-code search, and service dependency maps.
 
-The goal is to make debugging and incident investigation faster, more structured, and easier to understand.
+Its goal is to make debugging faster, more structured, and evidence-driven.
+
+## Problem
+
+Modern applications generate large volumes of logs across multiple services. Identifying the earliest unusual event, tracing cascading failures, and finding relevant source code manually can be time-consuming.
+
+FAULTLINE brings these investigation steps together in one interface.
 
 ## Features
 
 - **Log Ingestion:** Supports text, JSON Lines, and CSV log files.
 - **Log Normalization:** Converts different log formats into a consistent event structure.
 - **Anomaly Detection:** Uses Isolation Forest with a rule-based fallback to identify unusual events.
-- **Event Correlation:** Groups related events to help investigate incidents.
-- **Incident Timeline:** Displays events in chronological order for investigation.
-- **Source Code Search:** Searches uploaded source-code ZIP files with secret redaction.
-- **Service Map:** Visualizes relationships and dependencies between services.
-- **Interactive Dashboard:** Provides a Streamlit interface for exploring logs and incidents.
+- **Event Correlation:** Groups related events using trace IDs, services, hosts, and message patterns.
+- **Incident Timeline:** Displays events chronologically to support investigation.
+- **Evidence-Based Investigation:** Generates root-cause hypotheses with supporting and counter-evidence.
+- **Source Code Search:** Searches uploaded source-code ZIP files using TF-IDF, with pattern-based secret redaction.
+- **Service Map:** Visualizes observed and inferred relationships between services.
+- **AI Investigator:** Provides rule-based answers and optional Claude or GPT integration.
+- **Investigation Reports:** Generates Markdown and JSON evidence reports.
 
 ## Screenshots
 
 ### Overview
-![FAULTLINE Overview](screenshots/overview.png)
+![FAULTLINE Overview](screenshots/overview.png.png)
 
 ### Anomaly Detection
 ![Anomaly Detection](screenshots/anomaly-detection.png)
+
+### Flagged Events
+![Flagged Events](screenshots/flagged%20events.png)
 
 ### Incident Investigation
 ![Incident Investigation](screenshots/incident-investigation.png)
@@ -36,11 +47,11 @@ The goal is to make debugging and incident investigation faster, more structured
 - **Language:** Python
 - **Frontend:** Streamlit
 - **Data Processing:** Pandas, NumPy
-- **Machine Learning:** Scikit-learn
-- **Anomaly Detection:** Isolation Forest
-- **Text Processing:** TF-IDF
-- **Similarity Analysis:** Cosine Similarity
+- **Machine Learning:** Scikit-learn, Isolation Forest
+- **Text Processing:** TF-IDF and cosine similarity
 - **Service Relationships:** NetworkX
+- **Data Validation:** Pydantic
+- **Visualization:** Plotly
 - **Testing:** Pytest
 
 ## Project Structure
@@ -50,10 +61,14 @@ FAULTLINE/
 ├── app.py
 ├── config/
 ├── data/
+│   └── sample_logs/
+├── docs/
+│   ├── architecture.md
+│   └── demo_script.md
 ├── faultline/
+├── screenshots/
 ├── tests/
 ├── ui/
-├── screenshots/
 ├── requirements.txt
 └── README.md
 ```
@@ -73,52 +88,73 @@ cd FAULTLINE
 python -m venv .venv
 ```
 
-### 3. Activate the environment
+### 3. Install dependencies
 
 ```powershell
-.\.venv\Scripts\Activate.ps1
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-### 4. Install dependencies
+### 4. Run the application
 
 ```powershell
-python -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-### 5. Run tests
-
-```powershell
-python -m pytest
-```
-
-### 6. Start the application
-
-```powershell
-python -m streamlit run app.py
-```
-
-The application will be available at:
-
-`http://localhost:8501`
-
-## Current Limitations
-
-- Anomaly scores are prioritization signals, not probabilities.
-- Correlated events do not automatically establish the root cause.
-- Uploaded source ZIP persistence across page navigation needs improvement.
-- Automated root-cause hypotheses and AI-assisted report generation are planned enhancements.
-
-## Future Enhancements
-
-- Evidence-based root-cause analysis.
-- Improved source-code investigation.
-- AI-assisted incident summaries.
-- Automated investigation report generation.
-- Persistent incident and source-code storage.
+Open `http://localhost:8501` in your browser.
 
 ## Testing
 
-The project currently has **16 passing tests** covering log parsing, anomaly detection, and Phase 3 functionality.
+Run the test suite:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest
+```
+
+Current test status: **22 tests passing**.
+
+## Sample Data
+
+The repository includes synthetic incident data for demonstrating log analysis and investigation.
+
+- `data/sample_logs/incident.log`
+- `data/sample_logs/incident_large.log`
+- `data/sample_source.zip`
+
+## Optional AI Integration
+
+FAULTLINE works without a paid AI API.
+
+Optional Claude or GPT integration can be configured using environment variables:
+
+- `LLM_PROVIDER`
+- `LLM_API_KEY`
+- `LLM_MODEL` (for OpenAI)
+
+Never commit actual API keys or `.env` files.
+
+## Limitations
+
+- This is a portfolio MVP, not a production observability platform.
+- Sample data is synthetic; accuracy has not been established on real incidents.
+- Anomaly scores are rankings, not probabilities.
+- Unusual events do not automatically establish root cause.
+- Hypotheses are generated using transparent rules and should be verified.
+- Secret redaction is pattern-based and may miss secrets.
+- Timestamps without timezone information are assumed to be UTC.
+- Reports are session-based and there is no PDF export.
+
+## Future Enhancements
+
+- Evaluation using labelled public log datasets.
+- Persistent investigation history.
+- PDF report generation.
+- Live log streaming.
+- Improved investigation accuracy and evaluation.
+
+## Documentation
+
+- [System Architecture](docs/architecture.md)
+- [Three-Minute Demo Script](docs/demo_script.md)
 
 ## Author
 
@@ -128,4 +164,4 @@ GitHub: [Uzmaba](https://github.com/Uzmaba)
 
 ---
 
-*FAULTLINE — Turning application logs into actionable incident insights.*
+*FAULTLINE — Turning application logs into actionable incident insights.* q q
