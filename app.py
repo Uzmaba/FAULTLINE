@@ -1,7 +1,7 @@
 from pathlib import Path
 import streamlit as st
 from faultline.parser import parse_log
-from ui import investigate, views
+from ui import assistant, investigate, views
 from ui.components import topbar
 from ui.theme import apply_theme
 
@@ -57,6 +57,10 @@ elif page == "Service map":
     investigate.service_map(events)
 elif page == "Source code search":
     investigate.source_search(events)
+elif page == "AI investigator":
+    assistant.chat(events)
+elif page == "Reports":
+    assistant.reports(events)
 elif page == "Settings":
     views.settings(events)
 else:

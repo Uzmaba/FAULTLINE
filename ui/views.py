@@ -65,7 +65,7 @@ def explorer(events):
 def settings(events):
     st.title("Settings")
     st.write("Upload limit: 10 MB and 100,000 lines. Files stay on this computer; "
-             "no external AI service is called in this phase.")
+             "nothing goes to an AI service unless you switch it on.")
 
 
 def later(name):
